@@ -1,0 +1,46 @@
+/* MotoTaxi : thème (jaune taxi + gris ardoise) par-dessus Bootstrap 5 */
+:root {
+    --mt-dark: #1f2933;
+    --mt-yellow: #f5b301;
+    --mt-yellow-dark: #d99a00;
+    --bs-primary: #1f2933;
+    --bs-primary-rgb: 31, 41, 51;
+    --bs-link-color: #1f6feb;
+}
+
+body { background: #f4f6f8; color: #1f2933; }
+
+.mt-nav { background: var(--mt-dark); border-bottom: 3px solid var(--mt-yellow); }
+.mt-footer { background: var(--mt-dark); color: #aab4be; }
+.navbar-dark .navbar-nav .nav-link.active { color: var(--mt-yellow); font-weight: 600; }
+
+.btn-primary { --bs-btn-bg: var(--mt-dark); --bs-btn-border-color: var(--mt-dark);
+    --bs-btn-hover-bg: #111820; --bs-btn-hover-border-color: #111820;
+    --bs-btn-active-bg: #111820; --bs-btn-active-border-color: #111820; }
+.btn-warning { --bs-btn-bg: var(--mt-yellow); --bs-btn-border-color: var(--mt-yellow);
+    --bs-btn-hover-bg: var(--mt-yellow-dark); --bs-btn-hover-border-color: var(--mt-yellow-dark); }
+
+.card { border: 0; box-shadow: 0 1px 3px rgba(16, 24, 40, .08); border-radius: .75rem; }
+.card-header { background: #fff; border-bottom: 1px solid #eef1f4; font-weight: 600; }
+
+.hero { background: linear-gradient(135deg, #1f2933 0%, #2f3e4d 100%); color: #fff; border-radius: 1rem; }
+.hero .accent { color: var(--mt-yellow); }
+.feature-icon { width: 3rem; height: 3rem; border-radius: .75rem; background: #fff7dd; color: var(--mt-yellow-dark);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+
+.map-box { height: 420px; border-radius: .75rem; overflow: hidden; z-index: 0; }
+@media (max-width: 767.98px) { .map-box { height: 320px; } }
+
+.stat-card .value { font-size: 1.6rem; font-weight: 700; }
+.stat-card .label { color: #6b7785; font-size: .85rem; }
+
+.driver-item { border-left: 4px solid var(--mt-yellow); }
+.status-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: #9aa5b1; margin-right: .35rem; }
+.status-dot.available { background: #22c55e; }
+.status-dot.reserved { background: #f59e0b; }
+.status-dot.busy { background: #ef4444; }
+
+.table > :not(caption) > * > * { vertical-align: middle; }
+.star { color: #f5b301; }
+.bar-track { background: #e9edf1; border-radius: 4px; height: .6rem; }
+.bar-fill { background: var(--mt-yellow); height: 100%; border-radius: 4px; }

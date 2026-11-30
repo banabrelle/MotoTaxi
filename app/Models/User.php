@@ -2,48 +2,81 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use App\Models\Concerns\HasStringId;
+use MongoDB\Laravel\Auth\User as Authenticatable;
 
+/**
+ * Collection "users" : compte commun aux trois rôles (client, conducteur, administrateur).
+ * Ce modèle REMPLACE le User.php fourni par défaut avec Laravel.
+ */
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasStringId;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    protected $connection = 'mongodb';
+    protected $collection = 'users';
+
+    public const ROLE_CLIENT = 'client';
+    public const ROLE_DRIVER = 'conducteur';
+    public const ROLE_ADMIN  = 'administrateur';
+    public const ROLES = [self::ROLE_CLIENT, self::ROLE_DRIVER, self::ROLE_ADMIN];
+
+    public const STATUS_ACTIVE    = 'active';
+    public const STATUS_SUSPENDED = 'suspended';
+
     protected $fillable = [
-        'name',
-        'email',
-        'password',
+        'first_name', 'last_name', 'phone', 'email', 'password', 'role', 'account_status',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+    protected $hidden = ['password', 'remember_token'];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password'   => 'hashed',   // Laravel hache automatiquement le mot de passe
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
         ];
+    }
+
+    public function fullName(): string
+    {
+        return trim($this->first_name . ' ' . $this->last_name);
+    }
+
+    public function isClient(): bool
+    {
+        return $this->role === self::ROLE_CLIENT;
+    }
+
+    public function isDriver(): bool
+    {
+        return $this->role === self::ROLE_DRIVER;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->account_status === self::STATUS_ACTIVE;
+    }
+
+    /** Page d'accueil de l'utilisateur selon son rôle. */
+    public function homeRoute(): string
+    {
+        return match ($this->role) {
+            self::ROLE_DRIVER => route('driver.dashboard'),
+            self::ROLE_ADMIN  => route('admin.dashboard'),
+            default           => route('client.dashboard'),
+        };
+    }
+
+    /** Profil conducteur (collection drivers) si l'utilisateur est conducteur. */
+    public function driverProfile(): ?Driver
+    {
+        return $this->isDriver() ? Driver::where('user_id', $this->sid())->first() : null;
     }
 }
