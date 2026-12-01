@@ -1,0 +1,16 @@
+bind 0.0.0.0
+protected-mode no
+cluster-enabled yes
+cluster-config-file nodes.conf
+cluster-node-timeout 5000
+appendonly yes
+appendfsync everysec
+dir /data
+
+# Configuration des adresses annoncees aux clients Windows
+cluster-announce-hostname redis-node-7001
+cluster-preferred-endpoint-type hostname
+
+port 6379
+cluster-announce-port 6379
+cluster-announce-bus-port 16379

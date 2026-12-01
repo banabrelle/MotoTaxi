@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Redis;
  * le code fonctionne avec les deux clients, quel que soit celui de ton projet.
  *
  * Toute erreur de connexion est convertie en ServiceUnavailableException (EF37).
+ * Les commandes multi-clés doivent respecter les hash slots Redis Cluster.
  */
 class RedisStore
 {
@@ -45,7 +46,9 @@ class RedisStore
     public function ping(): bool
     {
         try {
-            $this->raw(['PING']);
+            // PING est sans clé et n'est pas routable par Predis Cluster.
+            // GET permet au client de router la commande vers un shard.
+            $this->raw(['GET', 'mototaxi:healthcheck:{redis}']);
 
             return true;
         } catch (ServiceUnavailableException) {
@@ -103,24 +106,20 @@ class RedisStore
      */
     private function geoQuery(float $lng, float $lat, float $radiusKm, int $limit): mixed
     {
-        if (! self::$useGeoRadius) {
-            try {
-                return $this->raw([
-                    'GEOSEARCH', RedisKeys::GEO, 'FROMLONLAT', $lng, $lat,
-                    'BYRADIUS', $radiusKm, 'km', 'ASC', 'COUNT', $limit, 'WITHCOORD', 'WITHDIST',
-                ]);
-            } catch (ServiceUnavailableException $e) {
-                $reason = strtolower($e->getPrevious()?->getMessage() ?? '');
-                if (! str_contains($reason, 'unknown command') && ! str_contains($reason, 'err unknown')) {
-                    throw $e;
-                }
-                self::$useGeoRadius = true;
-            }
-        }
-
+        // GEORADIUS est utilise car Predis 3.8 refuse GEOSEARCH
+        // sur une connexion Redis Cluster.
         return $this->raw([
-            'GEORADIUS', RedisKeys::GEO, $lng, $lat, $radiusKm, 'km',
-            'WITHCOORD', 'WITHDIST', 'ASC', 'COUNT', $limit,
+            'GEORADIUS',
+            RedisKeys::GEO,
+            $lng,
+            $lat,
+            $radiusKm,
+            'km',
+            'WITHCOORD',
+            'WITHDIST',
+            'ASC',
+            'COUNT',
+            $limit,
         ]);
     }
 
@@ -154,8 +153,10 @@ class RedisStore
 
     public function deleteKeys(string ...$keys): void
     {
-        if ($keys !== []) {
-            $this->raw(['DEL', ...$keys]);
+        // En Redis Cluster, DEL multi-clés échoue avec CROSSSLOT si les clés
+        // appartiennent à des slots différents. Une suppression par clé est sûre.
+        foreach ($keys as $key) {
+            $this->raw(['DEL', $key]);
         }
     }
 
@@ -188,13 +189,16 @@ class RedisStore
             return [];
         }
 
-        $ids = array_values($ids);
-        $values = $this->raw(['MGET', ...array_map($keyOf, $ids)]) ?: [];
-
+        $ids = array_values(array_unique(array_map('strval', $ids)));
         $out = [];
-        foreach ($ids as $i => $id) {
-            $v = $values[$i] ?? null;
-            $out[$id] = ($v === false || $v === null) ? null : (string) $v;
+
+        // MGET de clés de conducteurs différents peut produire CROSSSLOT.
+        // GET clé par clé laisse le client Cluster router chaque commande vers
+        // le shard propriétaire. Pour 2 000 conducteurs, une optimisation
+        // ultérieure pourra regrouper les clés par hash slot.
+        foreach ($ids as $id) {
+            $value = $this->raw(['GET', $keyOf($id)]);
+            $out[$id] = ($value === false || $value === null) ? null : (string) $value;
         }
 
         return $out;

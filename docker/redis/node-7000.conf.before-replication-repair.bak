@@ -1,0 +1,15 @@
+port 6379
+bind 0.0.0.0
+protected-mode no
+cluster-enabled yes
+cluster-config-file nodes.conf
+cluster-node-timeout 5000
+appendonly yes
+appendfsync everysec
+dir /data
+cluster-announce-bus-port 16379
+
+# Configuration des adresses annoncees aux clients Windows
+cluster-announce-hostname localhost
+cluster-announce-port 7000
+cluster-preferred-endpoint-type hostname

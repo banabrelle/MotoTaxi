@@ -1,0 +1,183 @@
+services:
+  redis-node-7000:
+    image: redis:7.4-alpine
+    container_name: mototaxi-redis-7000
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - ./docker/redis/node-7000.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis7000:/data
+    ports: ["7000:6379", "17000:16379", "127.0.0.2:6379:6379"]
+    networks: [mototaxi-redis]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis-node-7001:
+    image: redis:7.4-alpine
+    container_name: mototaxi-redis-7001
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - ./docker/redis/node-7001.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis7001:/data
+    ports: ["7001:6379", "17001:16379", "127.0.0.3:6379:6379"]
+    networks: [mototaxi-redis]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis-node-7002:
+    image: redis:7.4-alpine
+    container_name: mototaxi-redis-7002
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - ./docker/redis/node-7002.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis7002:/data
+    ports: ["7002:6379", "17002:16379", "127.0.0.4:6379:6379"]
+    networks: [mototaxi-redis]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis-node-7003:
+    image: redis:7.4-alpine
+    container_name: mototaxi-redis-7003
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - ./docker/redis/node-7003.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis7003:/data
+    ports: ["7003:6379", "17003:16379", "127.0.0.5:6379:6379"]
+    networks: [mototaxi-redis]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis-node-7004:
+    image: redis:7.4-alpine
+    container_name: mototaxi-redis-7004
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - ./docker/redis/node-7004.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis7004:/data
+    ports: ["7004:6379", "17004:16379", "127.0.0.6:6379:6379"]
+    networks: [mototaxi-redis]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis-node-7005:
+    image: redis:7.4-alpine
+    container_name: mototaxi-redis-7005
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - ./docker/redis/node-7005.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis7005:/data
+    ports: ["7005:6379", "17005:16379", "127.0.0.7:6379:6379"]
+    networks: [mototaxi-redis]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis-cluster-init:
+    image: redis:7.4-alpine
+    container_name: mototaxi-redis-cluster-init
+    depends_on:
+      redis-node-7000:
+        condition: service_healthy
+      redis-node-7001:
+        condition: service_healthy
+      redis-node-7002:
+        condition: service_healthy
+      redis-node-7003:
+        condition: service_healthy
+      redis-node-7004:
+        condition: service_healthy
+      redis-node-7005:
+        condition: service_healthy
+    networks:
+      - mototaxi-redis
+    volumes:
+      - ./docker/redis/init-cluster.sh:/scripts/init-cluster.sh:ro
+    entrypoint:
+      - /bin/sh
+      - /scripts/init-cluster.sh
+    restart: "no"
+
+  # Laravel s'exécute dans le même réseau que Redis Cluster.
+  laravel:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mototaxi-laravel
+    working_dir: /var/www/html
+    restart: unless-stopped
+    depends_on:
+      redis-node-7000:
+        condition: service_healthy
+      redis-node-7001:
+        condition: service_healthy
+      redis-node-7002:
+        condition: service_healthy
+      redis-node-7003:
+        condition: service_healthy
+      redis-node-7004:
+        condition: service_healthy
+      redis-node-7005:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+
+      DB_CONNECTION: mongodb
+      DB_URI: mongodb://host.docker.internal:27017
+      DB_DATABASE: MotoTaxi
+
+      REDIS_CLIENT: predis
+      REDIS_CLUSTER: redis
+      REDIS_HOST: redis-node-7000
+      REDIS_PORT: "6379"
+      REDIS_DB: "0"
+      REDIS_CACHE_DB: "0"
+      REDIS_PREFIX: mototaxi
+
+      MOTOTAXI_REDIS_CONNECTION: default
+      MOTOTAXI_REDIS_CLUSTER_ENABLED: "true"
+    volumes:
+      - ./:/var/www/html
+      - mototaxi-vendor:/var/www/html/vendor
+      - mototaxi-storage:/var/www/html/storage
+      - mototaxi-bootstrap-cache:/var/www/html/bootstrap/cache
+    networks:
+      - mototaxi-redis
+
+networks:
+  mototaxi-redis:
+    name: mototaxi-redis
+    driver: bridge
+
+volumes:
+  redis7000:
+  redis7001:
+  redis7002:
+  redis7003:
+  redis7004:
+  redis7005:
+  mototaxi-vendor:
+  mototaxi-storage:
+  mototaxi-bootstrap-cache:

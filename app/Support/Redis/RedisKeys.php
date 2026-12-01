@@ -13,7 +13,9 @@ namespace App\Support\Redis;
  * | lock:driver:{id}       | STRING | jeton de réservation (SET NX PX)     | 10 s (config)                   |
  * | trip:{id}:temporary    | HASH   | données transitoires (réservé)       | TTL obligatoire                 |
  *
- * {id} = identifiant MongoDB (chaîne) du document "drivers".
+ * Les accolades Redis sont des hash tags : les clés liées à un même conducteur
+ * (statut, dernière position, verrou) sont affectées au même hash slot.
+ * Le GEO global reste une clé unique et appartient donc à un seul shard.
  */
 final class RedisKeys
 {
@@ -21,21 +23,21 @@ final class RedisKeys
 
     public static function status(string $driverId): string
     {
-        return "driver:{$driverId}:status";
+        return 'driver:{' . $driverId . '}:status';
     }
 
     public static function lastSeen(string $driverId): string
     {
-        return "driver:{$driverId}:last_seen";
+        return 'driver:{' . $driverId . '}:last_seen';
     }
 
     public static function lock(string $driverId): string
     {
-        return "lock:driver:{$driverId}";
+        return 'lock:driver:{' . $driverId . '}';
     }
 
     public static function tripTemporary(string $tripId): string
     {
-        return "trip:{$tripId}:temporary";
+        return 'trip:{' . $tripId . '}:temporary';
     }
 }

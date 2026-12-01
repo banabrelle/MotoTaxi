@@ -5,30 +5,7 @@ use Pdo\Mysql;
 
 return [
 
-    /*
-    |--------------------------------------------------------------------------
-    | Default Database Connection Name
-    |--------------------------------------------------------------------------
-    |
-    | Here you may specify which of the database connections below you wish
-    | to use as your default connection for database operations. This is
-    | the connection which will be utilized unless another connection
-    | is explicitly specified when you execute a query / statement.
-    |
-    */
-
     'default' => env('DB_CONNECTION', 'sqlite'),
-
-    /*
-    |--------------------------------------------------------------------------
-    | Database Connections
-    |--------------------------------------------------------------------------
-    |
-    | Below are all of the database connections defined for your application.
-    | An example configuration is provided for each database system which
-    | is supported by Laravel. You're free to add / remove connections.
-    |
-    */
 
     'connections' => [
 
@@ -122,36 +99,14 @@ return [
 
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Migration Repository Table
-    |--------------------------------------------------------------------------
-    |
-    | This table keeps track of all the migrations that have already run for
-    | your application. Using this information, we can determine which of
-    | the migrations on disk haven't actually been run on the database.
-    |
-    */
-
     'migrations' => [
         'table' => 'migrations',
         'update_date_on_publish' => true,
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Redis Databases
-    |--------------------------------------------------------------------------
-    |
-    | Redis is an open source, fast, and advanced key-value store that also
-    | provides a richer body of commands than a typical key-value system
-    | such as Memcached. You may define your connection settings here.
-    |
-    */
-
     'redis' => [
 
-        'client' => env('REDIS_CLIENT', 'phpredis'),
+        'client' => env('REDIS_CLIENT', 'predis'),
 
         'options' => [
             'cluster' => env('REDIS_CLUSTER', 'redis'),
@@ -159,32 +114,79 @@ return [
             'persistent' => env('REDIS_PERSISTENT', false),
         ],
 
-        'default' => [
-            'url' => env('REDIS_URL'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
-            'username' => env('REDIS_USERNAME'),
-            'password' => env('REDIS_PASSWORD'),
-            'port' => env('REDIS_PORT', '6379'),
-            'database' => env('REDIS_DB', '0'),
-            'max_retries' => env('REDIS_MAX_RETRIES', 3),
-            'backoff_algorithm' => env('REDIS_BACKOFF_ALGORITHM', 'decorrelated_jitter'),
-            'backoff_base' => env('REDIS_BACKOFF_BASE', 100),
-            'backoff_cap' => env('REDIS_BACKOFF_CAP', 1000),
-        ],
+        'clusters' => [
 
-        'cache' => [
-            'url' => env('REDIS_URL'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
-            'username' => env('REDIS_USERNAME'),
-            'password' => env('REDIS_PASSWORD'),
-            'port' => env('REDIS_PORT', '6379'),
-            'database' => env('REDIS_CACHE_DB', '1'),
-            'max_retries' => env('REDIS_MAX_RETRIES', 3),
-            'backoff_algorithm' => env('REDIS_BACKOFF_ALGORITHM', 'decorrelated_jitter'),
-            'backoff_base' => env('REDIS_BACKOFF_BASE', 100),
-            'backoff_cap' => env('REDIS_BACKOFF_CAP', 1000),
+            'default' => [
+                [
+                    'host' => env('REDIS_CLUSTER_NODE_7000', 'redis-node-7000'),
+                    'port' => 6379,
+                    'database' => 0,
+                ],
+                [
+                    'host' => env('REDIS_CLUSTER_NODE_7001', 'redis-node-7001'),
+                    'port' => 6379,
+                    'database' => 0,
+                ],
+                [
+                    'host' => env('REDIS_CLUSTER_NODE_7002', 'redis-node-7002'),
+                    'port' => 6379,
+                    'database' => 0,
+                ],
+                [
+                    'host' => env('REDIS_CLUSTER_NODE_7003', 'redis-node-7003'),
+                    'port' => 6379,
+                    'database' => 0,
+                ],
+                [
+                    'host' => env('REDIS_CLUSTER_NODE_7004', 'redis-node-7004'),
+                    'port' => 6379,
+                    'database' => 0,
+                ],
+                [
+                    'host' => env('REDIS_CLUSTER_NODE_7005', 'redis-node-7005'),
+                    'port' => 6379,
+                    'database' => 0,
+                ],
+            ],
+
+            'cache' => [
+                [
+                    'host' => env('REDIS_CLUSTER_NODE_7000', 'redis-node-7000'),
+                    'port' => 6379,
+                    'database' => 0,
+                ],
+                [
+                    'host' => env('REDIS_CLUSTER_NODE_7001', 'redis-node-7001'),
+                    'port' => 6379,
+                    'database' => 0,
+                ],
+                [
+                    'host' => env('REDIS_CLUSTER_NODE_7002', 'redis-node-7002'),
+                    'port' => 6379,
+                    'database' => 0,
+                ],
+                [
+                    'host' => env('REDIS_CLUSTER_NODE_7003', 'redis-node-7003'),
+                    'port' => 6379,
+                    'database' => 0,
+                ],
+                [
+                    'host' => env('REDIS_CLUSTER_NODE_7004', 'redis-node-7004'),
+                    'port' => 6379,
+                    'database' => 0,
+                ],
+                [
+                    'host' => env('REDIS_CLUSTER_NODE_7005', 'redis-node-7005'),
+                    'port' => 6379,
+                    'database' => 0,
+                ],
+            ],
+
         ],
 
     ],
+
+   
+
 
 ];
